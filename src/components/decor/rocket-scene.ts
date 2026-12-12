@@ -48,7 +48,7 @@ export async function startRocketScene() {
 
 	// Misma condición que el CSS del hero (Hero.astro): sin soporte de (scripting) no hay escena alta y sticky
 	const mm = gsap.matchMedia();
-	mm.add('(prefers-reduced-motion: no-preference) and (scripting: enabled)', () =>
+	mm.add('(prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 34rem)', () =>
 		setup(gsap, ScrollTrigger, { stage, home, heroScene }),
 	);
 }
@@ -348,9 +348,9 @@ function setup(
 			swayIdle = true;
 		}
 
-		// pantallas angostas: el carril queda detrás de los párrafos; en vuelo se vuelve tenue para no restar
+		// hasta 1600px el carril queda detrás de los párrafos; en vuelo se vuelve tenue para no restar
 		// contraste al texto, y recupera su opacidad en el hero y al aterrizar
-		const op = vw() < 768 ? 1 - 0.7 * flight : 1;
+		const op = vw() < 1600 ? 1 - 0.7 * flight : 1;
 		if (Math.abs(op - carrierOpacity) > 0.005) {
 			carrierOpacity = op;
 			setCarrierOpacity(op);

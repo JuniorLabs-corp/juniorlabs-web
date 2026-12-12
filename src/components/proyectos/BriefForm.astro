@@ -1,10 +1,10 @@
 ---
 /**
- * Brief guiado de /proyectos: cinco preguntas que terminan en un borrador de correo (mailto)
- * para contacto@juniorlabs.com.mx. Solo el correo y la idea son obligatorios.
+ * Brief guiado de /proyectos: cinco preguntas que se envían a /api/brief (functions/api/brief.ts).
+ * Solo el correo, la idea y el consentimiento son obligatorios.
  *
- * - Con JS: validación con mensajes propios, el correo se arma con todas las respuestas y, de respaldo,
- *   un aviso con «Copiar resumen» por si el equipo no tiene app de correo configurada.
+ * - Con JS: validación con mensajes propios, Turnstile y envío. Si el envío falla, las respuestas se quedan
+ *   en el formulario y se ofrece mandarlas por correo (mailto) o copiarlas.
  * - Sin JS: validación nativa y el navegador envía el formulario como mailto en texto plano.
  * Preguntas y textos: content/brief.ts.
  */
@@ -174,9 +174,33 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 		</BriefStep>
 	</ol>
 
+	<!-- Trampa para bots: fuera de pantalla, sin foco ni lector de pantalla -->
+	<div class="trap" aria-hidden="true">
+		<label for="brief-sitio-web">No llenes este campo</label>
+		<input id="brief-sitio-web" name="sitio_web" type="text" tabindex="-1" autocomplete="off" />
+	</div>
+
+	<div class="consent">
+		<label class="consent-label" for="brief-consentimiento">
+			<input
+				id="brief-consentimiento"
+				name="consentimiento"
+				type="checkbox"
+				required
+				aria-describedby="brief-consentimiento-error"
+			/>
+			<span>
+				{q.consentimiento.before}<a href="/aviso-de-privacidad/" target="_blank" class="contact-link">{q.consentimiento.link}</a>{q.consentimiento.after}
+			</span>
+		</label>
+		<p id="brief-consentimiento-error" class="q-error" data-error="consentimiento"></p>
+	</div>
+
+	<div class="cf-turnstile mt-6" data-sitekey={import.meta.env.PUBLIC_TURNSTILE_SITE_KEY} data-language="es"></div>
+
 	<div class="brief-submit">
-		<button type="submit" class="btn-primary" aria-describedby="brief-submit-note">
-			{submit.label}
+		<button type="submit" class="btn-primary" aria-describedby="brief-submit-note" data-submit>
+			<span data-submit-label>{submit.label}</span>
 			<svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
 				<rect x="2.75" y="4.25" width="14.5" height="11.5" rx="2.25" stroke="currentColor" stroke-width="1.6" />
 				<path d="m3.5 5.5 6.5 5 6.5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -185,14 +209,15 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 		<p id="brief-submit-note" class="submit-note">{submit.note}</p>
 	</div>
 
-	<!-- Aparece tras preparar el correo: confirma y ofrece el respaldo para pegarlo a mano -->
+	<!-- Enviado: confirmación -->
+	<div class="status" data-sent hidden>
+		<h2 class="status-title" tabindex="-1" data-sent-title>{status.sentTitle}</h2>
+		<p class="status-text" data-sent-text></p>
+	</div>
+
+	<!-- No se pudo enviar: las respuestas siguen en el formulario y se ofrece mandarlas por correo -->
 	<div class="status" data-status hidden>
 		<div class="status-head">
-			<span class="status-icon" aria-hidden="true">
-				<svg viewBox="0 0 16 16" fill="none" focusable="false">
-					<path d="M3.5 8.5 6.5 11.5 12.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-				</svg>
-			</span>
 			<!-- tabindex="-1": recibe el foco al aparecer para que el lector de pantalla lo anuncie -->
 			<h2 class="status-title" tabindex="-1" data-status-title>{status.title}</h2>
 		</div>
@@ -201,7 +226,7 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 
 		<div class="status-fallback">
 			<p>
-				{status.fallback}{' '}
+				<a href={mailto} class="contact-link" data-mailto>{status.openMail}</a> {status.fallback}{' '}
 				<a href={mailto} class="contact-link">{email}</a>.
 			</p>
 			<div class="status-actions">
@@ -250,6 +275,7 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 	<p class="sr-only" aria-live="polite" data-live></p>
 </form>
 
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script>
 	import {
 		brief,
@@ -326,6 +352,15 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 			idea: (v) => (v ? '' : q.idea.errors.empty),
 		};
 		const requiredKeys = Object.keys(rules) as RequiredKey[];
+		const consent = form.elements.namedItem('consentimiento') as HTMLInputElement;
+		const consentError = form.querySelector<HTMLElement>('[data-error="consentimiento"]');
+		const validateConsent = () => {
+			const message = consent.checked ? '' : q.consentimiento.error;
+			consent.setAttribute('aria-invalid', String(Boolean(message)));
+			if (consentError) consentError.textContent = message;
+			return !message;
+		};
+		consent.addEventListener('change', validateConsent);
 		const fieldOf = (key: RequiredKey) => form.elements.namedItem(key) as HTMLInputElement | HTMLTextAreaElement;
 		let attempted = false;
 
@@ -443,35 +478,95 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 		});
 		syncSteps();
 
-		// Envío: arma el correo y abre la app de correo; el aviso queda como respaldo
+		// Envío a /api/brief; si falla, el aviso ofrece mandarlo por correo o copiarlo
 		const status = form.querySelector<HTMLElement>('[data-status]');
 		const statusTitle = form.querySelector<HTMLElement>('[data-status-title]');
 		const statusLong = form.querySelector<HTMLElement>('[data-status-long]');
 		const manual = form.querySelector<HTMLElement>('[data-manual]');
 		const manualText = form.querySelector<HTMLTextAreaElement>('[data-manual-text]');
 
-		form.addEventListener('submit', (event) => {
+		const sent = form.querySelector<HTMLElement>('[data-sent]');
+		const sentTitle = form.querySelector<HTMLElement>('[data-sent-title]');
+		const sentText = form.querySelector<HTMLElement>('[data-sent-text]');
+		const submitButton = form.querySelector<HTMLButtonElement>('[data-submit]');
+		const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]');
+		const mailLink = form.querySelector<HTMLAnchorElement>('[data-mailto]');
+		const turnstile = () => (window as unknown as { turnstile?: { reset: () => void } }).turnstile;
+		let sending = false;
+
+		// Turnstile puede seguir verificando (página recién abierta o reintento inmediato): se le dan hasta 8 s
+		const turnstileToken = async () => {
+			const token = () => form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value;
+			for (let i = 0; i < 40 && token() === ''; i++) await new Promise((resolve) => setTimeout(resolve, 200));
+			return token() ?? '';
+		};
+
+		const setSending = (value: boolean) => {
+			sending = value;
+			// aria-disabled y no disabled: el botón conserva el foco mientras se envía
+			submitButton?.setAttribute('aria-disabled', String(value));
+			if (submitLabel) submitLabel.textContent = value ? brief.submit.sending : brief.submit.label;
+			if (value) announce(brief.submit.sending);
+		};
+
+		const reveal = (box: HTMLElement | null, title: HTMLElement | null) => {
+			if (!box) return;
+			box.hidden = false;
+			title?.focus({ preventScroll: true });
+			box.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+		};
+
+		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
+			if (sending) return;
 			attempted = true;
 			// Cancela la pausa pendiente del correo y muestra su estado ya (palomita, error o sugerencia)
 			checkCorreo(true);
+			if (status) status.hidden = true;
+			if (sent) sent.hidden = true;
 
 			const invalid = requiredKeys.filter((key) => !validate(key));
-			if (invalid.length > 0) {
-				if (status) status.hidden = true;
-				fieldOf(invalid[0]).focus();
+			const consentOk = validateConsent();
+			if (invalid.length > 0 || !consentOk) {
+				(invalid.length > 0 ? fieldOf(invalid[0]) : consent).focus();
 				return;
 			}
 
-			const href = mailtoHref(to, buildEmail(read()));
-			if (status) {
+			const answers = read();
+			const data = new FormData(form);
+			setSending(true);
+			try {
+				const token = await turnstileToken();
+				const response = await fetch('/api/brief', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						...answers,
+						consentimiento: consent.checked,
+						sitio_web: data.get('sitio_web'),
+						token,
+					}),
+					signal: AbortSignal.timeout(15_000),
+				});
+				if (!response.ok) throw new Error(String(response.status));
+
+				if (sentText) sentText.textContent = s.sentText(answers.correo);
+				form.reset();
+				attempted = false;
+				correoWrap?.removeAttribute('data-valid');
+				syncSteps();
+				reveal(sent, sentTitle);
+			} catch {
+				// Nada se pierde: las respuestas siguen escritas y se pueden mandar por correo o copiar
+				const href = mailtoHref(to, buildEmail(answers));
+				if (mailLink) mailLink.href = href;
 				if (statusLong) statusLong.hidden = href.length <= MAILTO_SAFE_LENGTH;
 				if (manual) manual.hidden = true;
-				status.hidden = false;
-				statusTitle?.focus({ preventScroll: true });
-				status.scrollIntoView({ block: 'nearest', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+				reveal(status, statusTitle);
+			} finally {
+				turnstile()?.reset(); // cada token sirve una sola vez
+				setSending(false);
 			}
-			window.location.href = href;
 		});
 
 		// Copiar: Clipboard API y, si no está o no hay permiso, el método antiguo con un textarea temporal
@@ -504,7 +599,7 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 
 			button.addEventListener('click', async () => {
 				const isAddress = button.dataset.copy === 'address';
-				// Se arma con lo que hay en el formulario ahora (por si editó después de preparar el correo)
+				// Se arma con lo que hay en el formulario ahora (por si editó después del intento de envío)
 				const value = isAddress ? to : summaryText(to, buildEmail(read()));
 				const ok = await copyText(value);
 
@@ -936,6 +1031,37 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 			transform: scale(1);
 		}
 
+		.trap {
+			position: absolute;
+			left: -9999px;
+		}
+
+		.consent {
+			margin-top: 2rem;
+			font-size: 0.9375rem;
+			line-height: 1.5;
+			color: var(--text-secondary);
+		}
+
+		.consent-label {
+			display: grid;
+			grid-template-columns: 1.25rem minmax(0, 1fr);
+			gap: 0.75rem;
+			cursor: pointer;
+		}
+
+		.consent-label input {
+			width: 1.25rem;
+			height: 1.25rem;
+			margin-top: 0.125rem;
+			accent-color: var(--accent);
+		}
+
+		.btn-primary[aria-disabled='true'] {
+			opacity: 0.7;
+			cursor: progress;
+		}
+
 		/* Envío */
 		.brief-submit {
 			display: flex;
@@ -980,7 +1106,7 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 			transform: scale(0.97);
 		}
 
-		/* Aviso tras preparar el correo */
+		/* Avisos tras enviar: confirmación y respaldo */
 		.status {
 			margin-top: 1.5rem;
 			padding: 1.25rem;
