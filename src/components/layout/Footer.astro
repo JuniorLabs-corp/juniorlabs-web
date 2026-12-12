@@ -5,7 +5,7 @@ import LandingPad from '../decor/LandingPad.astro';
 import { site } from '../../content/site';
 import { isCurrentPage } from '../../lib/nav';
 
-const { tagline, copyright } = site.footer;
+const { tagline, copyright, legal } = site.footer;
 const { email, mailto } = site.contact;
 const { brand, links } = site.nav;
 const isCurrent = (href: string) => isCurrentPage(href, Astro.url.pathname);
@@ -43,7 +43,10 @@ const isCurrent = (href: string) => isCurrentPage(href, Astro.url.pathname);
 		<LandingPad />
 	</div>
 
-	<p class="border-t border-border pt-6 text-sm text-text-secondary">{copyright}</p>
+	<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border pt-6 text-sm text-text-secondary">
+		<p>{copyright}</p>
+		<a href={legal.href} class="footer-link">{legal.label}</a>
+	</div>
 </Container>
 
 <style>

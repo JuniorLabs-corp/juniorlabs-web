@@ -72,6 +72,13 @@ export const brief = {
 			plazoPlaceholder: 'Ej. En tres meses o sin prisa',
 			summary: 'Etapa y plazo',
 		},
+		consentimiento: {
+			before: 'Leí el ',
+			link: 'aviso de privacidad',
+			after:
+				' y acepto que JuniorLabs use mi correo y lo que escribí aquí, incluido el presupuesto si lo mencioné, para responderme y preparar una propuesta.',
+			error: 'Marca esta casilla para que podamos recibir tu mensaje.',
+		},
 		detalles: {
 			label: '¿Algo más que debamos saber?',
 			hint: 'Referencias que te gusten, sistemas que ya usas o un presupuesto aproximado. Todo ayuda.',
@@ -81,17 +88,25 @@ export const brief = {
 	},
 
 	submit: {
-		label: 'Preparar correo',
-		// Alternativas: 'Preparar solicitud' · 'Armar mi correo'
-		note: 'Se abre tu app de correo con tus respuestas ordenadas. Tú lo revisas y lo envías.',
+		label: 'Enviar mi proyecto',
+		sending: 'Enviando…',
+		note: 'Te escribimos en máximo 3 días hábiles para resolver dudas y platicar los siguientes pasos. Pedir una propuesta no tiene costo ni compromiso.',
 	},
 
-	// Estado después de preparar el correo (respaldo por si no hay app de correo configurada)
+	// Estados después de enviar: confirmación (sent…) y, si falla, respaldo por correo o copiando el resumen
 	status: {
-		title: 'Tu correo está listo',
-		text: 'Abrimos tu app de correo con el mensaje armado. Revísalo y envíalo.',
+		sentTitle: 'Recibimos tu proyecto',
+		sentText: (correo: string) =>
+			`Te escribimos a ${correo} en máximo 3 días hábiles para platicar los siguientes pasos. Si no ves nuestro correo, revisa tu carpeta de spam.`,
+		title: 'No pudimos enviar tu mensaje',
+		text: 'Tus respuestas siguen aquí. Inténtalo de nuevo o mándalas desde tu correo.',
+		// Turnstile a veces pide marcar una casilla: sin ella no se envía
+		captchaTitle: 'Falta confirmar que no eres un robot',
+		captchaText:
+			'Marca la casilla de Cloudflare que está arriba del botón y vuelve a enviar. Si no aparece, mándanos tus respuestas desde tu correo.',
 		long: 'Tu mensaje es largo y algunas apps de correo lo recortan. Si no aparece completo, copia el resumen.',
-		fallback: '¿No se abrió? Copia el resumen y pégalo en un correo nuevo para',
+		openMail: 'Abrir mi app de correo',
+		fallback: 'con todo ya escrito, o copia el resumen y pégalo en un mensaje para',
 		copySummary: 'Copiar resumen',
 		copySummaryDone: 'Resumen copiado',
 		copyAddress: 'Copiar dirección',

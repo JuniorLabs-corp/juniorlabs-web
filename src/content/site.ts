@@ -148,10 +148,10 @@ export const site = {
 				'Software a la medida en México: plataformas web, apps, sistemas internos y automatizaciones. Cuéntanos tu proyecto en cinco preguntas.',
 			heading: 'Cuéntanos tu proyecto',
 			intro:
-				'Desarrollamos software a la medida: plataformas web, apps, sistemas internos y automatizaciones. Responde estas cinco preguntas y al final se abre tu correo con todo listo para enviar.',
+				'Desarrollamos software a la medida: plataformas web, apps, sistemas internos y automatizaciones. Responde estas cinco preguntas y envíanoslas desde aquí.',
 			nextTitle: 'Qué pasa después',
 			next: [
-				{ title: 'Envías el correo', text: 'desde tu cuenta, con tus respuestas ordenadas.' },
+				{ title: 'Envías tus respuestas', text: 'desde este formulario, en unos minutos.' },
 				{ title: 'Lo leemos y te respondemos', text: 'con dudas o una propuesta para platicarlo.' },
 				{ title: 'Definimos juntos', text: 'alcance, tiempos y costo antes de empezar.' },
 			],
@@ -198,6 +198,7 @@ export const site = {
 	},
 
 	footer: {
+		legal: { label: 'Aviso de privacidad', href: '/aviso-de-privacidad/' } satisfies Link,
 		tagline: 'Software claro para el día a día de tu negocio en México.',
 		// El año se toma al construir el sitio
 		copyright: `© ${new Date().getFullYear()} JuniorLabs. Todos los derechos reservados.`,
