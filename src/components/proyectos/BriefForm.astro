@@ -221,7 +221,7 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 			<!-- tabindex="-1": recibe el foco al aparecer para que el lector de pantalla lo anuncie -->
 			<h2 class="status-title" tabindex="-1" data-status-title>{status.title}</h2>
 		</div>
-		<p class="status-text">{status.text}</p>
+		<p class="status-text" data-status-text>{status.text}</p>
 		<p class="status-long" data-status-long hidden>{status.long}</p>
 
 		<div class="status-fallback">
@@ -481,6 +481,7 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 		// Envío a /api/brief; si falla, el aviso ofrece mandarlo por correo o copiarlo
 		const status = form.querySelector<HTMLElement>('[data-status]');
 		const statusTitle = form.querySelector<HTMLElement>('[data-status-title]');
+		const statusText = form.querySelector<HTMLElement>('[data-status-text]');
 		const statusLong = form.querySelector<HTMLElement>('[data-status-long]');
 		const manual = form.querySelector<HTMLElement>('[data-manual]');
 		const manualText = form.querySelector<HTMLTextAreaElement>('[data-manual-text]');
@@ -494,11 +495,12 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 		const turnstile = () => (window as unknown as { turnstile?: { reset: () => void } }).turnstile;
 		let sending = false;
 
-		// Turnstile puede seguir verificando (página recién abierta o reintento inmediato): se le dan hasta 8 s
+		// Turnstile puede seguir verificando (página recién abierta o reintento inmediato): se le dan hasta 8 s.
+		// Devuelve '' si falta marcar su casilla y undefined si el widget no cargó
 		const turnstileToken = async () => {
 			const token = () => form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value;
 			for (let i = 0; i < 40 && token() === ''; i++) await new Promise((resolve) => setTimeout(resolve, 200));
-			return token() ?? '';
+			return token();
 		};
 
 		const setSending = (value: boolean) => {
@@ -535,8 +537,11 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 			const answers = read();
 			const data = new FormData(form);
 			setSending(true);
+			let captchaPending = false;
 			try {
 				const token = await turnstileToken();
+				captchaPending = token === '';
+				if (captchaPending) throw new Error('captcha');
 				const response = await fetch('/api/brief', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
@@ -544,7 +549,7 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 						...answers,
 						consentimiento: consent.checked,
 						sitio_web: data.get('sitio_web'),
-						token,
+						token: token ?? '',
 					}),
 					signal: AbortSignal.timeout(15_000),
 				});
@@ -562,10 +567,16 @@ const tipoOptions = [...q.tipo.options, q.tipo.unsure];
 				if (mailLink) mailLink.href = href;
 				if (statusLong) statusLong.hidden = href.length <= MAILTO_SAFE_LENGTH;
 				if (manual) manual.hidden = true;
+				if (statusTitle) statusTitle.textContent = captchaPending ? s.captchaTitle : s.title;
+				if (statusText) statusText.textContent = captchaPending ? s.captchaText : s.text;
 				reveal(status, statusTitle);
 			} finally {
-				turnstile()?.reset(); // cada token sirve una sola vez
 				setSending(false);
+				// Cada token sirve una sola vez, pero si falta la casilla se deja como está para que la marquen.
+				// Si el widget no cargó, reset() lanza un error: no hay nada que reiniciar
+				try {
+					if (!captchaPending) turnstile()?.reset();
+				} catch {}
 			}
 		});
 

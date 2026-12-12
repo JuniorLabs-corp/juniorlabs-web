@@ -100,6 +100,10 @@ export const brief = {
 			`Te escribimos a ${correo} en máximo 3 días hábiles para platicar los siguientes pasos. Si no ves nuestro correo, revisa tu carpeta de spam.`,
 		title: 'No pudimos enviar tu mensaje',
 		text: 'Tus respuestas siguen aquí. Inténtalo de nuevo o mándalas desde tu correo.',
+		// Turnstile a veces pide marcar una casilla: sin ella no se envía
+		captchaTitle: 'Falta confirmar que no eres un robot',
+		captchaText:
+			'Marca la casilla de Cloudflare que está arriba del botón y vuelve a enviar. Si no aparece, mándanos tus respuestas desde tu correo.',
 		long: 'Tu mensaje es largo y algunas apps de correo lo recortan. Si no aparece completo, copia el resumen.',
 		openMail: 'Abrir mi app de correo',
 		fallback: 'con todo ya escrito, o copia el resumen y pégalo en un mensaje para',
