@@ -3,12 +3,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/sections/Hero.astro';
 import QueHacemos from '../components/sections/QueHacemos.astro';
 import QuienesSomos from '../components/sections/QuienesSomos.astro';
-import ProyectosTeaser from '../components/sections/ProyectosTeaser.astro';
+import ProyectosMedida from '../components/sections/ProyectosMedida.astro';
+import ProductosTeaser from '../components/sections/ProductosTeaser.astro';
 ---
 
 <BaseLayout>
 	<Hero />
 	<QueHacemos />
 	<QuienesSomos />
-	<ProyectosTeaser />
+	<!-- Lo que ya se puede contratar va antes de los productos que vienen -->
+	<ProyectosMedida />
+	<ProductosTeaser />
 </BaseLayout>

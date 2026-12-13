@@ -1,0 +1,118 @@
+---
+/**
+ * Aviso de privacidad integral (LFPDPPP, arts. 15 y 16; DOF 20-03-2025, última reforma 14-11-2025).
+ * Completar lo que está entre [corchetes] y pasarlo a revisión legal antes de publicar.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/layout/Container.astro';
+import { site } from '../content/site';
+
+const { email, mailto } = site.contact;
+---
+
+<BaseLayout
+	title="Aviso de privacidad | JuniorLabs"
+	description="Qué datos personales recibe JuniorLabs, para qué los usa y cómo ejercer tus derechos de acceso, rectificación, cancelación y oposición."
+>
+	<section aria-labelledby="aviso-title" class="py-section">
+		<Container>
+			<div class="aviso max-w-prose">
+				<h1 id="aviso-title" class="section-title">Aviso de privacidad</h1>
+				<p>Última actualización: [día] de [mes] de [año]</p>
+
+				<h2>Quién es responsable de tus datos</h2>
+				<p>
+					[Nombre completo de la persona física o razón social], conocido comercialmente como JuniorLabs, con
+					domicilio en [calle, número, colonia, código postal, municipio y estado], México, es responsable del
+					tratamiento de tus datos personales. Contacto: <a href={mailto}>{email}</a>.
+				</p>
+
+				<h2>Qué datos recibimos</h2>
+				<p>
+					Tu correo electrónico y lo que tú escribas sobre tu proyecto, que puede incluir un presupuesto
+					aproximado. Si nos escribes directo, también tu nombre y lo que venga en tu mensaje. No pedimos datos
+					personales sensibles; por favor no los incluyas.
+				</p>
+
+				<h2>Para qué los usamos</h2>
+				<p>Solo para lo necesario para atenderte:</p>
+				<ul>
+					<li>Responder tu mensaje y resolver dudas.</li>
+					<li>Preparar y dar seguimiento a una propuesta o cotización.</li>
+					<li>Avisarte cuando esté listo un producto, si nos lo pediste.</li>
+				</ul>
+				<p>
+					No usamos tus datos para publicidad ni los vendemos. El presupuesto, si lo compartes, lo tratamos con el
+					consentimiento expreso que das al marcar la casilla del formulario.
+				</p>
+
+				<h2>Con quién los compartimos</h2>
+				<p>
+					No transferimos tus datos a terceros, salvo cuando una ley o una autoridad competente lo exija. Usamos
+					proveedores que los procesan por cuenta nuestra y que pueden tener servidores fuera de México: Cloudflare
+					(alojamiento del sitio y protección contra bots), Resend (envío del formulario) y [proveedor de correo].
+				</p>
+
+				<h2>Cuánto tiempo los guardamos</h2>
+				<p>
+					Si no llegamos a trabajar juntos, borramos tu mensaje a más tardar [12] meses después del último
+					contacto. Si hay un contrato, los conservamos mientras dure y el tiempo que pidan las leyes aplicables.
+				</p>
+
+				<h2>Cómo limitar su uso, ejercer tus derechos o retirar tu consentimiento</h2>
+				<p>
+					Puedes acceder a tus datos, corregirlos, pedir que los borremos, oponerte a su uso, limitarlo o retirar tu
+					consentimiento. Escribe a <a href={mailto}>{email}</a> con el asunto «Datos personales» e incluye tu nombre,
+					un medio para responderte, una identificación o el documento que acredite a tu representante, qué datos son
+					y qué quieres que hagamos. Te respondemos en un máximo de 20 días y, si procede, lo hacemos dentro de los 15
+					días siguientes. No tiene costo, salvo envío o reproducción de copias.
+				</p>
+				<p>
+					Si crees que no respetamos tu derecho, puedes acudir a la Secretaría Anticorrupción y Buen Gobierno.
+				</p>
+
+				<h2>Cookies y almacenamiento en tu navegador</h2>
+				<p>
+					Este sitio no usa cookies de publicidad ni de analítica. Si cambias entre modo claro y oscuro, guardamos esa
+					preferencia en tu navegador. El formulario usa Cloudflare Turnstile para distinguir personas de bots: procesa
+					datos técnicos como tu dirección IP y características de tu navegador.
+				</p>
+
+				<h2>Cambios a este aviso</h2>
+				<p>
+					Publicamos cualquier cambio en esta página con su fecha. Si cambia para qué usamos tus datos, te avisamos
+					por correo antes.
+				</p>
+			</div>
+		</Container>
+	</section>
+</BaseLayout>
+
+<style>
+	@layer components {
+		.aviso p,
+		.aviso ul {
+			margin-top: 1rem;
+			line-height: 1.7;
+			color: var(--text-secondary);
+		}
+
+		.aviso h2 {
+			margin-top: 2.5rem;
+			font-size: 1.25rem;
+			font-weight: 600;
+		}
+
+		.aviso ul {
+			padding-left: 1.25rem;
+			list-style: disc;
+		}
+
+		.aviso a {
+			color: var(--text);
+			text-decoration: underline;
+			text-decoration-color: var(--accent);
+			text-underline-offset: 0.2em;
+		}
+	}
+</style>

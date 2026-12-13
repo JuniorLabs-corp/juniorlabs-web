@@ -58,7 +58,7 @@ const { title, subtitle, primaryCta, secondaryCta } = site.hero;
 		}
 
 		/* Escena: más recorrido de scroll y contenido fijo mientras el logo se transforma */
-		@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+		@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (height >= 34rem) {
 			.hero-scene {
 				height: calc(100svh - 4.5rem + 90svh);
 			}
