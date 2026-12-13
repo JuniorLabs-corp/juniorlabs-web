@@ -29,8 +29,9 @@ const productosAviso =
 
 export const site = {
 	meta: {
-		title: 'JuniorLabs | Software a la medida para negocios en México',
-		// Alternativas: 'JuniorLabs | Software para el día a día de tu negocio' · 'JuniorLabs: software claro para negocios en México'
+		// Título de la home y de la vista previa al compartir: el slogan. La descripción conserva «a la medida» y «México»
+		title: 'JuniorLabs | Software que despega',
+		// Alternativas: 'JuniorLabs | Software a la medida para negocios en México' · 'JuniorLabs | Software para el día a día de tu negocio'
 		description:
 			'Software a la medida para negocios en México: sistemas internos, apps y plataformas web. Cuéntanos tu proyecto o escríbenos a contacto@juniorlabs.com.mx.',
 		siteName: 'JuniorLabs',
@@ -199,7 +200,8 @@ export const site = {
 
 	footer: {
 		legal: { label: 'Aviso de privacidad', href: '/aviso-de-privacidad/' } satisfies Link,
-		tagline: 'Software claro para el día a día de tu negocio en México.',
+		tagline: 'Software que despega.',
+		// Alternativa: 'Software claro para el día a día de tu negocio en México.'
 		// El año se toma al construir el sitio
 		copyright: `© ${new Date().getFullYear()} JuniorLabs. Todos los derechos reservados.`,
 	},
