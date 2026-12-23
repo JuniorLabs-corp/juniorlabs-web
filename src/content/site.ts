@@ -8,24 +8,15 @@ export interface Link {
 	href: string;
 }
 
-/** Ficha de aviso en la sección Productos de la home. */
-export interface FichaProducto {
-	name: string;
-	status: string;
-	description: string;
-	/** Palabra de la descripción que enlaza al correo (mailto). Si no aparece en la descripción, el build falla. */
-	contactWord?: string;
-}
-
 const email = 'contacto@juniorlabs.com.mx';
 const mailto = `mailto:${email}`;
 
 const productosIntro =
-	'Aquí van a vivir nuestros productos propios. Hoy estamos construyendo el primero.';
+	'Además del software a la medida, creamos productos propios. El primero es Vitral.';
 
-// Aviso con enlace al correo: lo usan la ficha de la home y el cierre de la página /productos
+// Aviso con enlace al correo: cierre de la página /productos
 const productosAviso =
-	'Pronto te contamos de qué se trata. Si quieres que te avisemos cuando esté listo, escríbenos.';
+	'Vienen más productos. Si quieres que te avisemos cuando salga el siguiente, escríbenos.';
 
 export const site = {
 	meta: {
@@ -86,7 +77,7 @@ export const site = {
 			},
 			{
 				title: 'A la medida y productos propios',
-				text: 'Desarrollamos software a la medida de tu negocio y construimos nuestros propios productos. El primero ya está en camino.',
+				text: 'Desarrollamos software a la medida de tu negocio y construimos nuestros propios productos. El primero es Vitral, para consultorios.',
 			},
 			{
 				title: 'Pensado para México',
@@ -165,28 +156,16 @@ export const site = {
 		title: 'Productos',
 		intro: productosIntro,
 		// Botón de la sección de la home hacia la página completa
-		// La página aún no tiene productos publicados: el botón no promete verlos
-		cta: { label: 'Conoce lo que viene', href: '/productos/' } satisfies Link,
-		// Alternativa: { label: 'Ver productos', href: '/productos/' } (cuando haya uno disponible)
-		// Página /productos (los recuadros del Bento Grid viven en content/productos.ts)
+		cta: { label: 'Ver productos', href: '/productos/' } satisfies Link,
+		// Nombre del carrusel para lectores de pantalla (los productos viven en content/productos.ts)
+		carouselLabel: 'Productos de JuniorLabs',
 		page: {
 			title: 'Productos | JuniorLabs',
 			description:
-				'Productos de software de JuniorLabs para negocios en México. Estamos construyendo el primero: escríbenos y te avisamos cuando esté listo.',
-			gridLabel: 'Productos en camino',
+				'Productos de software de JuniorLabs para negocios en México. Conoce Vitral, el expediente clínico para consultorios que se arma a tu medida.',
 			note: productosAviso,
 			noteContactWord: 'escríbenos',
 		},
-		// Ficha de aviso en la home: para publicar un producto, se agrega un elemento a esta lista.
-		items: [
-			{
-				// Nombre genérico hasta que el producto tenga nombre; estado igual al de su recuadro en /productos
-				name: 'Nuestro primer producto',
-				status: 'En desarrollo',
-				description: productosAviso,
-				contactWord: 'escríbenos',
-			},
-		] satisfies FichaProducto[],
 	},
 
 	// Página 404

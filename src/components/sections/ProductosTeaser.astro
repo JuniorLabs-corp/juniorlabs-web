@@ -1,13 +1,12 @@
 ---
 /**
- * Sección Productos de la home (#productos): título, intro, botón a /productos y la ficha de aviso.
- * El estado (En desarrollo, Próximamente…) lo muestra cada ficha, no la sección.
+ * Sección Productos de la home (#productos): título, intro, botón a /productos y el carrusel de productos.
  */
 import Container from '../layout/Container.astro';
-import ProductosListado from './ProductosListado.astro';
+import ProductosCarrusel from '../productos/ProductosCarrusel.astro';
 import { site } from '../../content/site';
 
-const { id, title, intro, cta } = site.productos;
+const { id, title, intro, cta, carouselLabel } = site.productos;
 ---
 
 <section id={id} aria-labelledby={`${id}-title`} class="py-section">
@@ -22,7 +21,7 @@ const { id, title, intro, cta } = site.productos;
 			</div>
 		</div>
 
-		<ProductosListado itemHeading="h3" />
+		<ProductosCarrusel label={carouselLabel} itemHeading="h3" />
 	</Container>
 </section>
 
