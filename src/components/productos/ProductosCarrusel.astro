@@ -1,0 +1,158 @@
+---
+/**
+ * Carrusel de productos propios (content/productos.ts), en la home y en /productos.
+ * Es una lista con scroll horizontal nativo: funciona con el dedo, el trackpad, el teclado y sin JavaScript.
+ * Con un solo producto no hay flechas; a partir del segundo aparecen y se asoma la siguiente tarjeta.
+ */
+import ProductoTarjeta from './ProductoTarjeta.astro';
+import { productos } from '../../content/productos';
+
+interface Props {
+	/** Nombre de la lista para lectores de pantalla. */
+	label: string;
+	itemHeading: 'h2' | 'h3';
+	class?: string;
+}
+
+const { label, itemHeading, class: className } = Astro.props;
+const multiple = productos.length > 1;
+---
+
+<div class:list={['carrusel', className]} data-carrusel data-multiple={multiple ? '' : undefined}>
+	<!-- role="list": Safari/VoiceOver quita la semántica de lista cuando list-style es none -->
+	<ul role="list" aria-label={label} class="carrusel-track" data-track>
+		{
+			productos.map((item) => (
+				<li class="carrusel-item">
+					<ProductoTarjeta item={item} itemHeading={itemHeading} />
+				</li>
+			))
+		}
+	</ul>
+	{
+		multiple && (
+			<div class="carrusel-nav" data-nav hidden>
+				<button type="button" class="carrusel-btn" data-dir="-1" aria-label="Producto anterior">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="m14.5 6-6 6 6 6" />
+					</svg>
+				</button>
+				<button type="button" class="carrusel-btn" data-dir="1" aria-label="Producto siguiente">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="m9.5 6 6 6-6 6" />
+					</svg>
+				</button>
+			</div>
+		)
+	}
+</div>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-carrusel][data-multiple]')) {
+		const track = root.querySelector<HTMLElement>('[data-track]');
+		const nav = root.querySelector<HTMLElement>('[data-nav]');
+		if (!track || !nav) continue;
+
+		const items = [...track.children] as HTMLElement[];
+		const buttons = [...nav.querySelectorAll<HTMLButtonElement>('[data-dir]')];
+		const atEdge = (dir: number) =>
+			dir < 0 ? track.scrollLeft <= 1 : track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
+
+		// aria-disabled y no disabled: el botón conserva el foco al llegar a la orilla
+		const update = () => {
+			for (const button of buttons) {
+				button.setAttribute('aria-disabled', String(atEdge(Number(button.dataset.dir))));
+			}
+		};
+
+		for (const button of buttons) {
+			button.addEventListener('click', () => {
+				const dir = Number(button.dataset.dir);
+				if (atEdge(dir)) return;
+				const step = items[1].offsetLeft - items[0].offsetLeft;
+				const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+				track.scrollBy({ left: dir * step, behavior: reduced ? 'auto' : 'smooth' });
+			});
+		}
+
+		track.addEventListener('scroll', update, { passive: true });
+		new ResizeObserver(update).observe(track);
+		nav.hidden = false;
+		update();
+	}
+</script>
+
+<style>
+	@layer components {
+		.carrusel {
+			container: productos / inline-size;
+			min-width: 0;
+		}
+
+		.carrusel-track {
+			position: relative;
+			display: flex;
+			gap: 1rem;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+		}
+
+		.carrusel-item {
+			flex: 0 0 100%;
+			min-width: 0;
+			scroll-snap-align: start;
+		}
+
+		/* Con varios productos, la siguiente tarjeta se asoma por la orilla */
+		.carrusel[data-multiple] .carrusel-item {
+			flex-basis: calc(100% - 3rem);
+		}
+
+		.carrusel-nav {
+			display: flex;
+			justify-content: flex-end;
+			gap: 0.5rem;
+			margin-top: 1rem;
+		}
+
+		.carrusel-nav[hidden] {
+			display: none;
+		}
+
+		.carrusel-btn {
+			display: grid;
+			place-items: center;
+			width: 3rem;
+			height: 3rem;
+			border-radius: 9999px;
+			border: 1px solid var(--border);
+			color: var(--text);
+			cursor: pointer;
+			transition:
+				background-color 150ms ease,
+				border-color 150ms ease;
+		}
+
+		.carrusel-btn:hover {
+			background: var(--surface);
+			border-color: var(--text-secondary);
+		}
+
+		.carrusel-btn[aria-disabled='true'] {
+			opacity: 0.4;
+			cursor: default;
+		}
+
+		.carrusel-btn svg {
+			width: 1.25rem;
+			height: 1.25rem;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+	}
+</style>
