@@ -34,3 +34,5 @@ docs/
 
 # kit de marca (se conserva en local, no se versiona)
 assets/
+# las imágenes del sitio sí se versionan
+!/src/assets/

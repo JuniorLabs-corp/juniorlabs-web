@@ -1,16 +1,16 @@
 ---
 /**
- * /productos: los productos propios de JuniorLabs en un Bento Grid.
- * Mientras no haya productos publicados, cada recuadro se ve bloqueado (candado + estado).
+ * /productos: los productos propios de JuniorLabs en un carrusel.
+ * Para publicar un producto se agrega a content/productos.ts; también aparece en la home.
  * El desarrollo por encargo (software a la medida) vive en /proyectos.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/layout/Container.astro';
-import ProductosBento from '../components/productos/ProductosBento.astro';
+import ProductosCarrusel from '../components/productos/ProductosCarrusel.astro';
 import { site } from '../content/site';
 import { splitContactWord } from '../lib/contact-link';
 
-const { id, title, intro, page } = site.productos;
+const { id, title, intro, carouselLabel, page } = site.productos;
 const { mailto } = site.contact;
 const note = splitContactWord(page.note, page.noteContactWord, 'site.productos.page.note');
 ---
@@ -21,7 +21,7 @@ const note = splitContactWord(page.note, page.noteContactWord, 'site.productos.p
 			<h1 id={`${id}-title`} class="section-title">{title}</h1>
 			<p class="mt-4 max-w-[38ch] text-lg leading-relaxed text-pretty text-text-secondary">{intro}</p>
 
-			<ProductosBento label={page.gridLabel} class="mt-12 sm:mt-16" />
+			<ProductosCarrusel label={carouselLabel} itemHeading="h2" class="mt-12 sm:mt-16" />
 
 			<p class="mt-10 max-w-[52ch] leading-relaxed text-pretty text-text-secondary sm:mt-12">
 				{note.before}
@@ -40,7 +40,7 @@ const note = splitContactWord(page.note, page.noteContactWord, 'site.productos.p
 
 <style>
 	@layer components {
-		/* Mismo enlace al correo que la ficha de la home: texto en --text, acento en el subrayado */
+		/* Enlace al correo: texto en --text, acento en el subrayado */
 		.contact-link {
 			color: var(--text);
 			font-weight: 600;
