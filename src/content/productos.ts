@@ -17,8 +17,15 @@ export interface Producto {
 	/** Landing del producto. */
 	href: string;
 	linkLabel: string;
-	/** Captura del inicio de su landing. `dark` es opcional: sin ella se usa la clara en los dos temas. */
-	preview: { light: ImageMetadata; dark?: ImageMetadata; alt: string };
+	/** Abrir la landing en una pestaña nueva. */
+	newTab?: boolean;
+	/** Producto en diseño, todavía no disponible. */
+	comingSoon?: boolean;
+	/**
+	 * Captura del inicio de su landing. `dark` es opcional: sin ella se usa la clara en los dos temas.
+	 * Sin captura se muestra un recuadro sobrio con el nombre.
+	 */
+	preview?: { light: ImageMetadata; dark?: ImageMetadata; alt: string };
 }
 
 export const productos: Producto[] = [
@@ -34,5 +41,15 @@ export const productos: Producto[] = [
 			dark: vitralOscuro,
 			alt: 'Página de inicio de Vitral con el título «El expediente clínico que se arma a tu medida».',
 		},
+	},
+	{
+		id: 'cofremovil',
+		name: 'Cofremovil',
+		description:
+			'Plataforma web para lotes de compraventa de autos seminuevos. Lleva el inventario con fotos y precios, varios lotes por dueño, empleados con permisos, crédito y cobranza, analíticas y un catálogo público opcional por lote.',
+		href: 'https://cofremovil.com.mx',
+		linkLabel: 'Visitar Cofremovil',
+		newTab: true,
+		comingSoon: true,
 	},
 ];
