@@ -12,11 +12,11 @@ const email = 'contacto@juniorlabs.com.mx';
 const mailto = `mailto:${email}`;
 
 const productosIntro =
-	'Además del software a la medida, creamos productos propios. Vitral ya está; Cofremovil viene en camino.';
+	'Además del software a la medida, creamos productos propios. Vitral ya está; Autoteca viene en camino.';
 
 // Aviso con enlace al correo: cierre de la página /productos
 const productosAviso =
-	'Cofremovil todavía está en diseño. Si quieres que te avisemos cuando esté listo, escríbenos.';
+	'Autoteca todavía está en diseño. Si quieres que te avisemos cuando esté listo, escríbenos.';
 
 export const site = {
 	meta: {
@@ -77,7 +77,7 @@ export const site = {
 			},
 			{
 				title: 'A la medida y productos propios',
-				text: 'Desarrollamos software a la medida de tu negocio y construimos nuestros propios productos: Vitral, para consultorios, y Cofremovil, para lotes de autos seminuevos.',
+				text: 'Desarrollamos software a la medida de tu negocio y construimos nuestros propios productos: Vitral, para consultorios, y Autoteca, para lotes de autos seminuevos.',
 			},
 			{
 				title: 'Pensado para México',
@@ -162,7 +162,7 @@ export const site = {
 		page: {
 			title: 'Productos | JuniorLabs',
 			description:
-				'Productos de software de JuniorLabs para negocios en México. Conoce Vitral, el expediente clínico para consultorios, y Cofremovil, para lotes de autos seminuevos.',
+				'Productos de software de JuniorLabs para negocios en México. Conoce Vitral, el expediente clínico para consultorios, y Autoteca, para lotes de autos seminuevos.',
 			note: productosAviso,
 			noteContactWord: 'escríbenos',
 		},

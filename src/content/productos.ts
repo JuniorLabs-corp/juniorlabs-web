@@ -43,12 +43,12 @@ export const productos: Producto[] = [
 		},
 	},
 	{
-		id: 'cofremovil',
-		name: 'Cofremovil',
+		id: 'autoteca',
+		name: 'Autoteca',
 		description:
 			'Plataforma web para lotes de compraventa de autos seminuevos. Lleva el inventario con fotos y precios, varios lotes por dueño, empleados con permisos, crédito y cobranza, analíticas y un catálogo público opcional por lote.',
-		href: 'https://cofremovil.com.mx',
-		linkLabel: 'Visitar Cofremovil',
+		href: 'https://autoteca.com.mx',
+		linkLabel: 'Visitar Autoteca',
 		newTab: true,
 		comingSoon: true,
 	},
